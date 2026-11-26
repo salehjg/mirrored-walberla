@@ -78,9 +78,12 @@ void {{class_name}}::blockStreamCollide({{- ["[[maybe_unused]] uint_t level", "[
 
    {%- endif %}
    const int64_t _size_0 = size_0[level];
-   int64_t _size_{{block_stream_collide['all_fields'][0].name}}_0 = size_1;
-   int64_t _size_{{block_stream_collide['all_fields'][0].name}}_1 = size_2;
-   int64_t _size_{{block_stream_collide['all_fields'][0].name}}_2 = size_3;
+   {#- every field's sizes: the cacheline zeroing of vectorized nontemporal stores takes them from the stored fields #}
+   {%- for field in block_stream_collide['all_fields'] %}
+   [[maybe_unused]] int64_t _size_{{field.name}}_0 = size_1;
+   [[maybe_unused]] int64_t _size_{{field.name}}_1 = size_2;
+   [[maybe_unused]] int64_t _size_{{field.name}}_2 = size_3;
+   {%- endfor %}
 
    {{block_stream_collide['kernel']|generate_field_strides()|indent(3)}}
    {{block_stream_collide['kernel']|generate_refs_for_kernel_parameters(prefix="this->", parameters_to_ignore=["_size_0"], ignore_fields=True, parameter_registration=parameter_scaling, level_known=True)|indent(3)}}

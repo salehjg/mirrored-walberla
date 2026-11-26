@@ -256,6 +256,28 @@ int main(int argc, char** argv)
             }
          }
       }
+
+      // Checksum of the final state, to compare code generation variants: the sums of the density and of |u|^2
+      // over the interior cells
+      for (auto& block : *blocks)
+         sweepCollection.calculateMacroscopicParameters(&block);
+      double rhoSum      = 0.0;
+      double uSquaredSum = 0.0;
+      for (auto& block : *blocks)
+      {
+         const auto* rho = block.getData< ScalarField_T >(densityFieldId);
+         const auto* u   = block.getData< VelocityField_T >(velFieldId);
+         WALBERLA_FOR_ALL_CELLS_XYZ_OMP(rho, omp parallel for schedule(static) reduction(+:rhoSum,uSquaredSum),
+            rhoSum += double(rho->get(x, y, z));
+            uSquaredSum += double(u->get(x, y, z, 0)) * double(u->get(x, y, z, 0)) + double(u->get(x, y, z, 1)) * double(u->get(x, y, z, 1)) + double(u->get(x, y, z, 2)) * double(u->get(x, y, z, 2));
+         )
+      }
+      WALBERLA_MPI_SECTION()
+      {
+         walberla::mpi::reduceInplace(rhoSum, walberla::mpi::SUM);
+         walberla::mpi::reduceInplace(uSquaredSum, walberla::mpi::SUM);
+      }
+      WALBERLA_LOG_INFO_ON_ROOT(std::setprecision(17) << "Checksum: sum(rho) = " << rhoSum << ", sum(|u|^2) = " << uSquaredSum)
    }
    return EXIT_SUCCESS;
 }

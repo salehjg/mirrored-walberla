@@ -44,3 +44,25 @@ foreach(streaming_pattern pull push aa esotwist esopull esopush)
         endforeach ()
     endforeach()
 endforeach()
+
+# Additional configs with a fourth part, the vector instruction set of the LBM kernels (see UniformGridCPU.py),
+# e.g. -DUNIFORMGRIDCPU_EXTRA_CONFIGS="d3q19_aa_srt_rvv;d3q19_aa_srt_rvv_ext-vf-fma"
+set( UNIFORMGRIDCPU_EXTRA_CONFIGS "" CACHE STRING "Additional UniformGridCPU configs <stencil>_<pattern>_<collision>_<instruction set>" )
+foreach( config ${UNIFORMGRIDCPU_EXTRA_CONFIGS} )
+    waLBerla_generate_target_from_python(NAME UniformGridCPUGenerated_${config}
+            FILE UniformGridCPU.py
+            CODEGEN_CFG ${config}
+            OUT_FILES UniformGridCPUStorageSpecification.h UniformGridCPUStorageSpecification.cpp
+            UniformGridCPUSweepCollection.h UniformGridCPUSweepCollection.cpp
+            NoSlip.cpp NoSlip.h
+            UBB.cpp UBB.h
+            UniformGridCPUBoundaryCollection.h
+            UniformGridCPU_StreamOnlyKernel.cpp UniformGridCPU_StreamOnlyKernel.h
+            UniformGridCPU_InfoHeader.h
+            )
+
+    add_executable ( UniformGridCPU_${config} UniformGridCPU.cpp )
+    target_link_libraries ( UniformGridCPU_${config} walberla::blockforest walberla::boundary
+            walberla::core walberla::domain_decomposition walberla::field walberla::geometry
+            walberla::python_coupling walberla::timeloop walberla::vtk UniformGridCPUGenerated_${config} )
+endforeach()

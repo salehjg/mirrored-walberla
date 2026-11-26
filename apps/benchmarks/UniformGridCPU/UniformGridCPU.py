@@ -113,6 +113,9 @@ with CodeGeneration() as ctx:
     stencil_str = config_tokens[0]
     streaming_pattern = config_tokens[1]
     collision_setup = config_tokens[2]
+    # Optional fourth part: vector instruction set of the LBM kernels, e.g. rvv or rvv_ext-vf-fma
+    if len(config_tokens) > 3:
+        cpu_vec = {"instruction_set": '_'.join(config_tokens[3:])}
 
     if stencil_str == "d3q27":
         stencil = LBStencil(Stencil.D3Q27)
