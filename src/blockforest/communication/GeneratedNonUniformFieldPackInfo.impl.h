@@ -38,7 +38,7 @@ void GeneratedNonUniformFieldPackInfo< Field_T, PackingKernels_T >::packDataEqua
    auto field = const_cast< Block* >(sender)->getData< Field_T >(fieldID_);
    CellInterval packInterval = field::refinement::equalLevelPackInterval( dir, field->xyzSize(), uint_t(1) );
    uint_t size = sizeEqualLevelSend(sender, dir);
-   auto bufferPtr = buffer.forward(size);
+   auto bufferPtr = buffer.forwardAligned< value_type >(size);
    kernels_.packEqual(field, packInterval, bufferPtr);
 }
 
@@ -48,7 +48,7 @@ void GeneratedNonUniformFieldPackInfo< Field_T, PackingKernels_T >::unpackDataEq
    auto field = receiver->getData< Field_T >(fieldID_);
    CellInterval unpackInterval = field::refinement::equalLevelUnpackInterval(dir, field->xyzSize(), uint_t(1) );
    uint_t size = sizeEqualLevelSend(receiver, dir);
-   auto bufferPtr = buffer.skip(size);
+   auto bufferPtr = buffer.skipAligned< value_type >(size);
    kernels_.unpackEqual(field, unpackInterval, bufferPtr);
 }
 
@@ -75,7 +75,7 @@ void GeneratedNonUniformFieldPackInfo< Field_T, PackingKernels_T >::packDataCoar
    auto field = const_cast< Block* >(coarseSender)->getData< Field_T >(fieldID_);
    CellInterval packInterval = field::refinement::coarseToFinePackInterval( dir, field->xyzSize(), fineReceiver );
    auto size = sizeCoarseToFineSend(coarseSender, fineReceiver, dir);
-   auto bufferPtr = buffer.forward(size);
+   auto bufferPtr = buffer.forwardAligned< value_type >(size);
    kernels_.packEqual(field, packInterval, bufferPtr);
 }
 
@@ -86,7 +86,7 @@ void GeneratedNonUniformFieldPackInfo< Field_T, PackingKernels_T >::unpackDataCo
    auto field = fineReceiver->getData< Field_T >( fieldID_ );
    CellInterval unpackInterval = field::refinement::coarseToFineUnpackInterval( dir, field->xyzSize(), fineReceiver->getId() );
    auto size = sizeCoarseToFineReceive(fineReceiver, dir);
-   auto bufferPtr = buffer.skip(size);
+   auto bufferPtr = buffer.skipAligned< value_type >(size);
    kernels_.unpackCoarseToFine(field, unpackInterval, bufferPtr);
 }
 
@@ -122,7 +122,7 @@ void GeneratedNonUniformFieldPackInfo< Field_T, PackingKernels_T >::packDataFine
    auto field = const_cast< Block* >(fineSender)->getData< Field_T >(fieldID_);
    CellInterval packInterval = field::refinement::fineToCoarsePackInterval( dir, field->xyzSize() );
    auto size = sizeFineToCoarseSend(fineSender, dir);
-   auto bufferPtr = buffer.forward(size);
+   auto bufferPtr = buffer.forwardAligned< value_type >(size);
    kernels_.packFineToCoarse(field, packInterval, bufferPtr);
 }
 
@@ -140,7 +140,7 @@ template< typename Field_T, typename PackingKernels_T >
    auto field = coarseReceiver->getData< Field_T >( fieldID_ );
    CellInterval unpackInterval = field::refinement::fineToCoarseUnpackInterval( dir, field->xyzSize(), fineSender );
    auto size = sizeFineToCoarseSend(coarseReceiver, dir);
-   auto bufferPtr = buffer.skip(size);
+   auto bufferPtr = buffer.skipAligned< value_type >(size);
    kernels_.unpackEqual(field, unpackInterval, bufferPtr);
 }
 

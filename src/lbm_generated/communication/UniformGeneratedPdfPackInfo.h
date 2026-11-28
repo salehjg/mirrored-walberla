@@ -235,15 +235,16 @@ void UniformGeneratedPdfPackInfo< PdfField_T >::unpackData( IBlock * receiver, D
    CellInterval ci;
    field->getGhostRegion(dir, ci, ghostLayersToSend_, false);
 
+   // The buffer is char-aligned, but the generated kernels read it as an array of the PDF type
    if (sendAll_)
    {
-      unsigned char* bufferPtr = buffer.skip(kernels_.size(ci));
+      unsigned char* bufferPtr = buffer.skipAligned< typename PdfField_T::value_type >(kernels_.size(ci));
       kernels_.unpackAll(field, ci, bufferPtr);
    }
    else
    {
       uint_t size              = kernels_.size(ci, dir);
-      unsigned char* bufferPtr = buffer.skip(size);
+      unsigned char* bufferPtr = buffer.skipAligned< typename PdfField_T::value_type >(size);
       kernels_.unpackDirection(field, ci, bufferPtr, dir);
    }
 }
@@ -275,14 +276,15 @@ void UniformGeneratedPdfPackInfo< PdfField_T >:: packDataImpl(const IBlock* send
    CellInterval ci;
    field->getSliceBeforeGhostLayer(dir, ci, ghostLayersToSend_, false);
 
+   // The buffer is char-aligned, but the generated kernels write it as an array of the PDF type
    if (sendAll_)
    {
-      unsigned char* bufferPtr = buffer.forward(kernels_.size(ci));
+      unsigned char* bufferPtr = buffer.forwardAligned< typename PdfField_T::value_type >(kernels_.size(ci));
       kernels_.packAll(field, ci, bufferPtr);
    }
    else
    {
-      unsigned char* bufferPtr = buffer.forward(kernels_.size(ci, dir));
+      unsigned char* bufferPtr = buffer.forwardAligned< typename PdfField_T::value_type >(kernels_.size(ci, dir));
       kernels_.packDirection(field, ci, bufferPtr, dir);
    }
 }

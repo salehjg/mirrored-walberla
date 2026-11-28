@@ -34,6 +34,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <memory>
 #include <type_traits>
 
 namespace walberla {
@@ -139,6 +140,7 @@ public:
                           inline void resize ( size_t newSize     );
    template< typename V >        void peek   ( V& value ) const;
                           inline T *  skip   ( size_t elements    );
+   template< typename V > inline T *  skipAligned( size_t elements );
                           inline void clear  ();
                           inline void reset  ();
                           inline void readDebugMarker( const char * marker );
@@ -597,6 +599,32 @@ T * GenericRecvBuffer<T>::skip( size_t elements )
    WALBERLA_ASSERT_LESS_EQUAL( cur_, end_ );
 
    return previous;
+}
+//**********************************************************************************************************************
+
+
+//**********************************************************************************************************************
+/*!\brief Skipping the given number of elements, at a position that is aligned for values of type \a V.
+//
+// \param elements The number of elements (bytes) of the values of type \a V.
+// \return Position of the values, aligned for \a V.
+//
+// Reads data written with GenericSendBuffer::forwardAligned, with the same \a V and number of elements: skips
+// sizeof(V) elements more than \a elements and returns the first position in that range that is aligned for
+// \a V.
+*/
+template< typename T >  // Element type
+template< typename V >  // Type of the values read at the returned position
+T * GenericRecvBuffer<T>::skipAligned( size_t elements )
+{
+   static_assert( sizeof(T) == 1, "skipAligned needs a buffer of bytes" );
+
+   std::size_t space = elements + sizeof(V);
+   void * ptr = skip( space );
+   ptr = std::align( alignof(V), elements, ptr, space );
+   WALBERLA_ASSERT_NOT_NULLPTR( ptr );
+
+   return static_cast< T * >( ptr );
 }
 //**********************************************************************************************************************
 

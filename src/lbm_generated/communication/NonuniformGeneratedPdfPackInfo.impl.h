@@ -74,7 +74,7 @@ void NonuniformGeneratedPdfPackInfo< PdfField_T >::unpackDataEqualLevel(Block* r
    cell_idx_t gls = skipsThroughCoarseBlock(receiver, dir) ? 2 : 1;
    field->getGhostRegion(dir, ci, gls, false);
    uint_t size              = kernels_.size(ci, dir);
-   unsigned char* bufferPtr = buffer.skip(size);
+   unsigned char* bufferPtr = buffer.skipAligned< typename PdfField_T::value_type >(size);
    kernels_.unpackDirection(field, ci, bufferPtr, dir);
 }
 
@@ -101,7 +101,7 @@ void NonuniformGeneratedPdfPackInfo< PdfField_T >::packDataEqualLevelImpl(
    CellInterval ci;
    cell_idx_t gls = skipsThroughCoarseBlock(sender, dir) ? 2 : 1;
    field->getSliceBeforeGhostLayer(dir, ci, gls, false);
-   unsigned char* bufferPtr = buffer.forward(kernels_.size(ci, dir));
+   unsigned char* bufferPtr = buffer.forwardAligned< typename PdfField_T::value_type >(kernels_.size(ci, dir));
    kernels_.packDirection(field, ci, bufferPtr, dir);
 }
 
@@ -121,7 +121,7 @@ void NonuniformGeneratedPdfPackInfo< PdfField_T >::packDataCoarseToFineImpl(
    for (auto t : intervals)
    {
       CellInterval ci          = t.second;
-      unsigned char* bufferPtr = buffer.forward(kernels_.size(ci));
+      unsigned char* bufferPtr = buffer.forwardAligned< typename PdfField_T::value_type >(kernels_.size(ci));
       kernels_.packAll(field, ci, bufferPtr);
    }
 }
@@ -140,7 +140,7 @@ void NonuniformGeneratedPdfPackInfo< PdfField_T >::unpackDataCoarseToFine(
       Direction d              = t.first;
       CellInterval ci          = t.second;
       uint_t size              = kernels_.redistributeSize(ci);
-      unsigned char* bufferPtr = buffer.skip(size);
+      unsigned char* bufferPtr = buffer.skipAligned< typename PdfField_T::value_type >(size);
       kernels_.unpackRedistribute(field, ci, bufferPtr, d);
    }
 }
@@ -211,7 +211,7 @@ void walberla::lbm_generated::NonuniformGeneratedPdfPackInfo< PdfField_T >::unpa
 
    CellInterval ci = getCoarseBlockCoalescenceInterval(coarseReceiver, fineSender, dir, dstField);
    uint_t size = kernels_.size(ci, dir);
-   unsigned char* bufferPtr = buffer.skip(size);
+   unsigned char* bufferPtr = buffer.skipAligned< typename PdfField_T::value_type >(size);
    kernels_.unpackCoalescence(dstField, ci, bufferPtr, dir);
 }
 
@@ -257,7 +257,7 @@ void walberla::lbm_generated::NonuniformGeneratedPdfPackInfo< PdfField_T >::pack
    CellInterval ci;
    srcField->getGhostRegion(dir, ci, 2);
    uint_t size = kernels_.partialCoalescenceSize(ci, dir);
-   unsigned char* bufferPtr = buffer.forward(size);
+   unsigned char* bufferPtr = buffer.forwardAligned< typename PdfField_T::value_type >(size);
    kernels_.packPartialCoalescence(srcField, maskField, ci, bufferPtr, dir);
 }
 
