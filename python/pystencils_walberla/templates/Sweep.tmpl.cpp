@@ -23,7 +23,7 @@
 #include "core/Macros.h"
 #include "{{class_name}}.h"
 
-{% for header in kernel.get_headers() %}
+{% for header in kernel.get_headers() | sort %}
 #include {{header}}
 {% endfor %}
 

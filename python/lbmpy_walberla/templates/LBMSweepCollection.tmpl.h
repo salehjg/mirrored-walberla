@@ -50,7 +50,7 @@
 #include <set>
 #include <cmath>
 
-{% for header in headers %}
+{% for header in headers | sort %}
 #include {{header}}
 {% endfor %}
 

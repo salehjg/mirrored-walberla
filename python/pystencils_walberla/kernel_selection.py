@@ -259,14 +259,16 @@ class KernelFamily:
         self.field_timestep = field_timestep
         self.varying_parameters = tuple(varying_parameters)
 
-        all_kernel_calls = self.kernel_selection_tree.collect_kernel_calls()
+        # In a fixed order: the kernel calls come in a set of objects hashed by identity, whose order changes from
+        # run to run, and the order decides the order of the generated functions and parameters
+        all_kernel_calls = sorted(self.kernel_selection_tree.collect_kernel_calls(), key=lambda k: k.ast.function_name)
         all_param_lists = [k.parameters for k in all_kernel_calls]
         asts_list = [k.ast for k in all_kernel_calls]
         self.representative_ast = asts_list[0]
         self.target = self.representative_ast.target
 
         #   Eliminate duplicates
-        self.all_asts = set(asts_list)
+        self.all_asts = list(dict.fromkeys(asts_list))
 
         # TODO due to backward compatibility with high level interface spec
         if self.field_timestep is not None:

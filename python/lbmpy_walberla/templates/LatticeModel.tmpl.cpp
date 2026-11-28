@@ -41,7 +41,7 @@
 #   pragma GCC diagnostic ignored "-Wunused-parameter"
 #endif
 
-{% for header in headers %}
+{% for header in headers | sort %}
 #include {{header}}
 {% endfor %}
 

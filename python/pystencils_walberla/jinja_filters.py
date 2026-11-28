@@ -232,8 +232,11 @@ def generate_block_data_to_field_extraction(ctx, kernel_info, parameters_to_igno
             if param.is_field_pointer and param.field_name not in parameters_to_ignore:
                 field_parameters.append(param.fields[0])
 
-    normal_fields = {f for f in field_parameters if f.name not in kernel_info.temporary_fields}
-    temporary_fields = {f for f in field_parameters if f.name in kernel_info.temporary_fields}
+    # Sorted: a set's order follows the fields' hashes, which change from process to process
+    normal_fields = sorted({f for f in field_parameters if f.name not in kernel_info.temporary_fields},
+                           key=lambda f: f.name)
+    temporary_fields = sorted({f for f in field_parameters if f.name in kernel_info.temporary_fields},
+                              key=lambda f: f.name)
 
     target = translate_target(ctx['target'])
 
@@ -264,7 +267,7 @@ def generate_refs_for_kernel_parameters(kernel_info, prefix, parameters_to_ignor
     type_information = {p.symbol.name: p.symbol.dtype for p in kernel_info.parameters if not p.is_field_parameter}
     result = []
     registered_parameters = [] if not parameter_registration else parameter_registration.scaling_info
-    for s in symbols:
+    for s in sorted(symbols):  # a set of names: its order changes from process to process
         if s in registered_parameters:
             dtype = type_information[s].c_name
             if not level_known:

@@ -36,7 +36,7 @@
 #include <functional>
 #include <unordered_map>
 
-{% for header in interface_spec.headers %}
+{% for header in interface_spec.headers | sort %}
 #include {{header}}
 {% endfor %}
 
