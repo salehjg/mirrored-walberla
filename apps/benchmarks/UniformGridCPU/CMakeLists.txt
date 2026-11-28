@@ -46,7 +46,7 @@ foreach(streaming_pattern pull push aa esotwist esopull esopush)
 endforeach()
 
 # Additional configs with a fourth part, the vector instruction set of the LBM kernels (see UniformGridCPU.py),
-# e.g. -DUNIFORMGRIDCPU_EXTRA_CONFIGS="d3q19_aa_srt_rvv;d3q19_aa_srt_rvv_ext-vf-fma"
+# e.g. -DUNIFORMGRIDCPU_EXTRA_CONFIGS="d3q19_aa_srt_rvv.lgcy;d3q19_aa_srt_rvv.our1-vf-fma"
 set( UNIFORMGRIDCPU_EXTRA_CONFIGS "" CACHE STRING "Additional UniformGridCPU configs <stencil>_<pattern>_<collision>_<instruction set>" )
 foreach( config ${UNIFORMGRIDCPU_EXTRA_CONFIGS} )
     waLBerla_generate_target_from_python(NAME UniformGridCPUGenerated_${config}
