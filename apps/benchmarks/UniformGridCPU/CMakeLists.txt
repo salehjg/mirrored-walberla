@@ -60,6 +60,10 @@ foreach( config ${UNIFORMGRIDCPU_EXTRA_CONFIGS} )
             UniformGridCPU_StreamOnlyKernel.cpp UniformGridCPU_StreamOnlyKernel.h
             UniformGridCPU_InfoHeader.h
             )
+    if( config MATCHES "_rvv[.]our2-" )
+        # rvv.our2's fixed-size vector types (pystencils' rvv_our2.h) need it; only the generated code gets it
+        target_compile_options( UniformGridCPUGenerated_${config} PRIVATE -mrvv-vector-bits=zvl )
+    endif()
 
     add_executable ( UniformGridCPU_${config} UniformGridCPU.cpp )
     target_link_libraries ( UniformGridCPU_${config} walberla::blockforest walberla::boundary
