@@ -46,7 +46,8 @@ foreach(streaming_pattern pull push aa esotwist esopull esopush)
 endforeach()
 
 # Additional configs with a fourth part, the vector instruction set of the LBM kernels (see UniformGridCPU.py),
-# e.g. -DUNIFORMGRIDCPU_EXTRA_CONFIGS="d3q19_aa_srt_rvv.lgcy;d3q19_aa_srt_rvv.our1-vf-fma"
+# e.g. -DUNIFORMGRIDCPU_EXTRA_CONFIGS="d3q19_aa_srt_rvv.lgcy;d3q19_aa_srt_rvv.our1-vf-fma"; a suffix "+zvl" compiles
+# the generated code with -mrvv-vector-bits=zvl too, as rvv.our2's always is
 set( UNIFORMGRIDCPU_EXTRA_CONFIGS "" CACHE STRING "Additional UniformGridCPU configs <stencil>_<pattern>_<collision>_<instruction set>" )
 foreach( config ${UNIFORMGRIDCPU_EXTRA_CONFIGS} )
     waLBerla_generate_target_from_python(NAME UniformGridCPUGenerated_${config}
@@ -60,7 +61,7 @@ foreach( config ${UNIFORMGRIDCPU_EXTRA_CONFIGS} )
             UniformGridCPU_StreamOnlyKernel.cpp UniformGridCPU_StreamOnlyKernel.h
             UniformGridCPU_InfoHeader.h
             )
-    if( config MATCHES "_rvv[.]our2-" )
+    if( config MATCHES "_rvv[.]our2-|[+]zvl$" )
         # rvv.our2's fixed-size vector types (pystencils' rvv_our2.h) need it; only the generated code gets it
         target_compile_options( UniformGridCPUGenerated_${config} PRIVATE -mrvv-vector-bits=zvl )
     endif()

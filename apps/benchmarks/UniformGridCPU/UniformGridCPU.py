@@ -114,9 +114,9 @@ with CodeGeneration() as ctx:
     streaming_pattern = config_tokens[1]
     collision_setup = config_tokens[2]
     # Optional fourth part: vector instruction set of the LBM kernels, e.g. rvv.lgcy (pystencils' own rvv) or
-    # rvv.our1-vf-fma
+    # rvv.our1-vf-fma; a suffix "+zvl" is a compile flag (CMakeLists.txt)
     if len(config_tokens) > 3:
-        cpu_vec = {"instruction_set": '_'.join(config_tokens[3:])}
+        cpu_vec = {"instruction_set": '_'.join(config_tokens[3:]).partition('+')[0]}
 
     if stencil_str == "d3q27":
         stencil = LBStencil(Stencil.D3Q27)
