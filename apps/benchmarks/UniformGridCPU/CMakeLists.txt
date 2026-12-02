@@ -65,6 +65,11 @@ foreach( config ${UNIFORMGRIDCPU_EXTRA_CONFIGS} )
         # rvv.our2's fixed-size vector types (pystencils' rvv_our2.h) need it; only the generated code gets it
         target_compile_options( UniformGridCPUGenerated_${config} PRIVATE -mrvv-vector-bits=zvl )
     endif()
+    # a config's own flags for its generated code, e.g. the -D macros of pystencils' rvv_our2_tune.h
+    # (walberla-rvv-support, docs/notes16: bench.py passes WALBERLA_KERNEL_FLAGS_<config>, a ;-list)
+    if( DEFINED WALBERLA_KERNEL_FLAGS_${config} )
+        target_compile_options( UniformGridCPUGenerated_${config} PRIVATE ${WALBERLA_KERNEL_FLAGS_${config}} )
+    endif()
 
     add_executable ( UniformGridCPU_${config} UniformGridCPU.cpp )
     target_link_libraries ( UniformGridCPU_${config} walberla::blockforest walberla::boundary
